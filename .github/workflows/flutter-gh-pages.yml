@@ -31,8 +31,20 @@ jobs:
       - name: Fetch dependencies
         run: flutter pub get
 
+      - name: Compute base href
+        shell: bash
+        run: |
+          REPO="${{ github.event.repository.name }}"
+          if [[ "$REPO" == *.github.io ]]; then
+            echo "Using user/organization site base href: /"
+            echo "BASE_HREF=/" >> $GITHUB_ENV
+          else
+            echo "Using project site base href: /$REPO/"
+            echo "BASE_HREF=/$REPO/" >> $GITHUB_ENV
+          fi
+
       - name: Build web
-        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/" --pwa-strategy=none
+        run: flutter build web --release --base-href "$BASE_HREF" --pwa-strategy=none
 
       - name: Add 404.html for SPA routing
         run: cp build/web/index.html build/web/404.html
